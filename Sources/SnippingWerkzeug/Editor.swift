@@ -227,19 +227,12 @@ struct BearbeitungsWerkzeuge: View {
                     .buttonStyle(.borderedProminent)
             } else {
                 LeistenKnopf(symbol: "pencil.tip", hilfe: k.hilfe("Kugelschreiber", .stift), aktiv: m.werkzeug == .stift) { m.waehle(.stift) }
-                OptionenKnopf(kennung: "stift", farbe: m.stiftFarbe) { stiftMenue }
                 LeistenKnopf(symbol: "highlighter", hilfe: k.hilfe("Textmarker", .marker), aktiv: m.werkzeug == .marker) { m.waehle(.marker) }
-                OptionenKnopf(kennung: "marker", farbe: m.markerFarbe) { markerMenue }
                 LeistenKnopf(symbol: m.formArt.symbol, hilfe: k.hilfe("Formen", .form), aktiv: m.werkzeug == .form) { m.waehle(.form) }
-                OptionenKnopf(kennung: "form", farbe: m.formFarbe) { formMenue }
                 LeistenKnopf(symbol: "textformat", hilfe: k.hilfe("Text", .text), aktiv: m.werkzeug == .text) { m.waehle(.text) }
-                OptionenKnopf(kennung: "text", farbe: m.textFarbe) { textMenue }
                 LeistenKnopf(symbol: "1.circle", hilfe: k.hilfe("Nummerierte Marker", .nummer), aktiv: m.werkzeug == .nummer) { m.waehle(.nummer) }
-                OptionenKnopf(kennung: "nummer", farbe: m.nummerFarbe) { nummerMenue }
                 LeistenKnopf(symbol: "magnifyingglass.circle", hilfe: k.hilfe("Lupe – Stelle anklicken, mit gedrückter Maus Lupe platzieren", .lupe), aktiv: m.werkzeug == .lupe) { m.waehle(.lupe) }
-                OptionenKnopf(kennung: "lupe", farbe: m.lupeFarbe) { lupeMenue }
                 LeistenKnopf(symbol: m.verpixelnArt.symbol, hilfe: k.hilfe(m.verpixelnArt.name, .verpixeln), aktiv: m.werkzeug == .verpixeln) { m.waehle(.verpixeln) }
-                OptionenKnopf(kennung: "verpixeln", farbe: nil) { verpixelnMenue }
                 LeistenKnopf(symbol: "eye.slash", hilfe: k.hilfe("Automatisch schwärzen (IP, E-Mail, Passwörter …)", .schwaerzen),
                              aktiv: m.zeigeSchwaerzen) {
                     Task { await m.sucheSensibleDaten() }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 – 30.12.2026
+
+- Neu: Optionszeile unter der Werkzeugleiste – sobald ein Werkzeug gewählt ist, stehen seine Einstellungen als große Knöpfe direkt darunter (Form, Farbe, Stärke, Füllung, Größe, Schrift, Zählweise, Zoom, Art)
+- Die kleinen Pfeil-Menüs neben den Werkzeugen sind dafür entfallen
+- Schriftwahl zeigt den Namen gleich in der gewählten Schrift
+
 ## 0.1.1 – 25.11.2026
 
 - Berechtigung „Bildschirmaufnahme“: geprüft wird jetzt über den echten Zugriff statt über die Vorab-Abfrage von macOS – die Meldung kam sonst immer wieder, obwohl die Freigabe schon an war

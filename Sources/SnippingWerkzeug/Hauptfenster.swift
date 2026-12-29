@@ -321,6 +321,7 @@ struct HauptAnsicht: View {
                 WindowsTitelZeile()
                 WindowsLeiste(zustand: zustand)
                 Rectangle().fill(stil.linie).frame(height: 1)
+                if let m = zustand.editor { OptionsLeiste(m: m) }
             } else {
                 ZStack {
                     FensterZiehFlaeche()
@@ -347,6 +348,8 @@ struct HauptAnsicht: View {
                     MittelLeiste { BearbeitungsWerkzeuge(m: m) }
                         .frame(height: 38)
                         .background(.bar)
+                    Divider()
+                    OptionsLeiste(m: m)
                 }
                 Divider()
             }

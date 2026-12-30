@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.8 – 30.12.2026
+
+- Neu: Nach dem Schnellausschnitt ploppt eine große Vorschau in der Bildschirmmitte auf – mit Bearbeiten, Speichern und Anheften; verschwindet nach ein paar Sekunden oder per Klick daneben (bleibt offen, solange die Maus darauf ist)
+- Neu: Einstellung „Nach dem Ausschnitt“ – große Vorschau, gleich den Editor öffnen oder kleiner Hinweis unten rechts wie bei Windows
+
 ## 0.1.7 – 30.12.2026
 
 - Behoben: Die Maustaste funktionierte nur einmal – macOS schaltet das Abfangen ab, wenn es zu lange dauert. Der Ausschnitt startet jetzt erst nach dem Klick, ein Wächter schaltet das Abfangen jede Sekunde wieder ein, und als Rückfallebene hört die App zusätzlich mit

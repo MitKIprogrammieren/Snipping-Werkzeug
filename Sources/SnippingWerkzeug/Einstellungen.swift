@@ -23,6 +23,7 @@ enum Schluessel {
     static let maustaste = "maustaste"
     static let imHintergrundStarten = "imHintergrundStarten"
     static let nurMenueleiste = "nurMenueleiste"
+    static let nachAufnahme = "nachAufnahme"
 }
 
 enum Einstellungen {
@@ -55,6 +56,7 @@ enum Einstellungen {
             Schluessel.maustaste: 2,
             Schluessel.imHintergrundStarten: true,
             Schluessel.nurMenueleiste: true,
+            Schluessel.nachAufnahme: NachAufnahme.gross.rawValue,
         ])
     }
 
@@ -75,6 +77,7 @@ enum Einstellungen {
     static var maustaste: Int { d.integer(forKey: Schluessel.maustaste) }
     static var imHintergrundStarten: Bool { d.bool(forKey: Schluessel.imHintergrundStarten) }
     static var nurMenueleiste: Bool { d.bool(forKey: Schluessel.nurMenueleiste) }
+    static var nachAufnahme: NachAufnahme { NachAufnahme(rawValue: d.string(forKey: Schluessel.nachAufnahme) ?? "") ?? .gross }
     static var ordner: URL {
         URL(fileURLWithPath: d.string(forKey: Schluessel.ordner) ?? standardOrdner, isDirectory: true)
     }
@@ -102,6 +105,7 @@ struct EinstellungenAnsicht: View {
     @AppStorage(Schluessel.schnellAusschnitt) private var schnellAusschnitt = true
     @AppStorage(Schluessel.imHintergrundStarten) private var imHintergrundStarten = true
     @AppStorage(Schluessel.nurMenueleiste) private var nurMenueleiste = true
+    @AppStorage(Schluessel.nachAufnahme) private var nachAufnahme: NachAufnahme = .gross
     @ObservedObject private var test = MeldewerkTest.shared
     @ObservedObject private var anmelden = AnmeldeStart.shared
 
@@ -125,6 +129,9 @@ struct EinstellungenAnsicht: View {
                 Toggle("Schnellausschnitt: sofort Bereich ziehen (ohne Leiste)", isOn: $schnellAusschnitt)
                     .help("Gilt für das Tastenkürzel, den Klick auf die Schere in der Menüleiste und die Maustaste")
                 MaustastenEinstellung()
+                Picker("Nach dem Ausschnitt", selection: $nachAufnahme) {
+                    ForEach(NachAufnahme.allCases) { n in Text(n.name).tag(n) }
+                }
                 Toggle("Beim Anmelden automatisch starten", isOn: anmelden.bindung)
                 if let f = anmelden.fehler { Text(f).font(.caption).foregroundStyle(.red) }
                 Toggle("Im Hintergrund starten (kein Fenster)", isOn: $imHintergrundStarten)

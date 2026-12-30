@@ -397,9 +397,17 @@ final class AufnahmeSteuerung {
             // Aus der App gestartet → wie bei Windows direkt im Editor öffnen
             Hauptfenster.shared.zeigeBild(bild, meldung: meldung)
         } else {
-            // Per Tastenkürzel gestartet → Hinweis unten rechts, Klick öffnet den Editor
-            Hauptfenster.shared.zeigeBild(bild, meldung: meldung, anzeigen: false)
-            zeigeHinweis(bild, kopiert: Einstellungen.autoKopieren)
+            // Per Tastenkürzel, Maustaste oder Menüleiste gestartet → je nach Einstellung
+            switch Einstellungen.nachAufnahme {
+            case .editor:
+                Hauptfenster.shared.zeigeBild(bild, meldung: meldung)
+            case .gross:
+                Hauptfenster.shared.zeigeBild(bild, meldung: meldung, anzeigen: false)
+                GrossVorschau.shared.zeige(bild, kopiert: Einstellungen.autoKopieren)
+            case .klein:
+                Hauptfenster.shared.zeigeBild(bild, meldung: meldung, anzeigen: false)
+                zeigeHinweis(bild, kopiert: Einstellungen.autoKopieren)
+            }
         }
     }
 

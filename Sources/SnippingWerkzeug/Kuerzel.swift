@@ -112,7 +112,7 @@ enum Aktion: String, CaseIterable, Identifiable {
 
     var titel: String {
         switch self {
-        case .ausschnittGlobal: return "Aufnahmeleiste öffnen"
+        case .ausschnittGlobal: return "Neuer Ausschnitt (Schnellausschnitt)"
         case .videoGlobal: return "Bildschirmaufnahme (Video)"
         case .vollbildGlobal: return "Vollbild sofort aufnehmen"
         case .anheftenGlobal: return "Ausschnitt aufnehmen und anheften"
@@ -326,7 +326,7 @@ final class HotKeyVerwaltung {
         case .durchklickenGlobal: AnheftVerwaltung.shared.schalteDurchklicken()
         case .farbeGlobal: HilfsSteuerung.shared.starte(.farbe)
         case .messenGlobal: HilfsSteuerung.shared.starte(.messen)
-        case .ausschnittGlobal: AufnahmeSteuerung.shared.zeigeLeiste()
+        case .ausschnittGlobal: AufnahmeSteuerung.shared.schnellAusschnitt()
         case .videoGlobal: AufnahmeSteuerung.shared.zeigeLeiste(art: .video)
         case .vollbildGlobal: AufnahmeSteuerung.shared.starte(modus: .vollbild, art: .foto)
         default: break

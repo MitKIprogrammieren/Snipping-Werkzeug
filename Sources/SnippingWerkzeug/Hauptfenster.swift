@@ -203,8 +203,13 @@ final class Hauptfenster: NSObject, NSWindowDelegate {
 
     func zeigen() {
         let w = fenster ?? erstelle()
+        DockSymbol.fensterOffen(true)
         w.makeKeyAndOrderFront(nil)
         NSApp.activate()
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        DockSymbol.fensterOffen(false)
     }
 
     func zeigeBild(_ bild: CGImage, meldung: String, anzeigen: Bool = true) {

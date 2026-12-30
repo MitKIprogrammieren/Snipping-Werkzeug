@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4 – 30.12.2026
+
+- Neu: Schnellausschnitt wie Win+Umschalt+S – ⌃⇧S zieht sofort ein Feld auf, ohne Leiste und ohne Fenster; das Bild liegt danach in der Zwischenablage, unten rechts erscheint die kleine Vorschau
+- Neu: Klick auf die Schere in der Menüleiste startet den Schnellausschnitt, Rechtsklick öffnet das Menü (dort auch „Aufnahmeleiste öffnen“)
+- Neu: Auslösen per Maustaste (mittlere Taste oder Seitentasten), einstellbar
+- Neu: Beim Anmelden automatisch starten, im Hintergrund starten, Dock-Symbol nur bei offenem Fenster
+
 ## 0.1.3 – 30.12.2026
 
 - Neu: Rechtsklick aufs Bild im Editor – Kopieren, Speichern, Teilen, Öffnen mit, Anheften, Meldewerk, Text erkennen, Schwärzen, Rahmen, Rückgängig/Wiederholen, alle Zeichnungen löschen

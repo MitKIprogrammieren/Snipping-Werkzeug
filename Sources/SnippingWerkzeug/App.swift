@@ -101,8 +101,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
-        Hauptfenster.shared.zeigen()
+        if Einstellungen.imHintergrundStarten {
+            DockSymbol.fensterOffen(false)
+            Kurzhinweis.zeige("Snipping Werkzeug läuft im Hintergrund – Klick auf die Schere oder \(KuerzelSpeicher.shared.text(.ausschnittGlobal) ?? "Tastenkürzel")")
+        } else {
+            NSApp.setActivationPolicy(.regular)
+            Hauptfenster.shared.zeigen()
+        }
+        MausAusloeser.shared.start()
 
         // Globale Kürzel (Standard ⌃⇧S – Gegenstück zu Win+Umschalt+S)
         HotKeyVerwaltung.shared.start()
@@ -138,10 +144,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func richteStatusMenueEin() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.button?.image = NSImage(systemSymbolName: "scissors", accessibilityDescription: "Snipping Werkzeug")
-        let menue = NSMenu()
-        menue.delegate = self
-        item.menu = menue
+        // Klick = Schnellausschnitt, Rechtsklick (oder ⌃-Klick) = Menü
+        item.button?.target = self
+        item.button?.action = #selector(statusKlick)
+        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         statusItem = item
+    }
+
+    @objc private func statusKlick() {
+        guard let item = statusItem else { return }
+        let e = NSApp.currentEvent
+        let rechts = e?.type == .rightMouseUp || e?.modifierFlags.contains(.control) == true
+        if rechts {
+            let menue = NSMenu()
+            menue.delegate = self
+            item.menu = menue
+            item.button?.performClick(nil)
+            item.menu = nil
+        } else {
+            AufnahmeSteuerung.shared.schnellAusschnitt()
+        }
     }
 
     /// Menü bei jedem Öffnen neu aufbauen, damit die aktuellen Kürzel dranstehen.
@@ -155,6 +177,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menue.addItem(e)
         }
         eintrag("Neuer Ausschnitt", #selector(neuerAusschnitt), .ausschnittGlobal)
+        eintrag("Aufnahmeleiste öffnen", #selector(leisteOeffnen))
         if AufnahmeSteuerung.shared.nimmtAuf {
             eintrag("Bildschirmaufnahme beenden", #selector(aufnahmeBeenden), .videoGlobal)
         } else {
@@ -179,6 +202,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func neuerAusschnitt() {
+        AufnahmeSteuerung.shared.schnellAusschnitt()
+    }
+    @objc private func leisteOeffnen() {
         AufnahmeSteuerung.shared.ausApp = false
         AufnahmeSteuerung.shared.zeigeLeiste()
     }

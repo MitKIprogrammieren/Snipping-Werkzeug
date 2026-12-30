@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7 – 30.12.2026
+
+- Behoben: Die Maustaste funktionierte nur einmal – macOS schaltet das Abfangen ab, wenn es zu lange dauert. Der Ausschnitt startet jetzt erst nach dem Klick, ein Wächter schaltet das Abfangen jede Sekunde wieder ein, und als Rückfallebene hört die App zusätzlich mit
+
 ## 0.1.6 – 30.12.2026
 
 - Maustaste: Anzeige „Zuletzt gedrückt“, Knopf „Taste festlegen …“ (jede Zusatztaste der Maus lässt sich anlernen) und Hinweis, ob die Freigabe „Bedienungshilfen“ da ist

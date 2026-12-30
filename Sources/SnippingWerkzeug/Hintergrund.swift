@@ -49,12 +49,22 @@ final class MausAusloeser: ObservableObject {
     private var tap: CFMachPort?
     private var quelle: CFRunLoopSource?
     private var pruefTimer: Timer?
+    private var waechter: Timer?
+    private var letzterAusloeser = Date.distantPast
 
     func start() {
         stoppe()
         freigabe = AXIsProcessTrusted()
-        if starteTap() { return }
         starteMonitor()
+        if starteTap() {
+            waechter = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, let tap = self.tap else { return }
+                    if !CGEvent.tapIsEnabled(tap: tap) { CGEvent.tapEnable(tap: tap, enable: true) }
+                }
+            }
+            return
+        }
         // Still nachsehen, ob die Freigabe inzwischen erteilt wurde
         pruefTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] t in
             MainActor.assumeIsolated {
@@ -91,12 +101,19 @@ final class MausAusloeser: ObservableObject {
         }
         let gewaehlt = UserDefaults.standard.integer(forKey: Schluessel.maustaste)
         guard gewaehlt != 0, taste == gewaehlt else { return false }
-        AufnahmeSteuerung.shared.schnellAusschnitt()
+        // Zwei Meldungen (Tap und Mithörer) für denselben Klick nur einmal auslösen
+        let jetzt = Date()
+        guard jetzt.timeIntervalSince(letzterAusloeser) > 0.3 else { return true }
+        letzterAusloeser = jetzt
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated { AufnahmeSteuerung.shared.schnellAusschnitt() }
+        }
         return true
     }
 
     private func stoppe() {
         pruefTimer?.invalidate(); pruefTimer = nil
+        waechter?.invalidate(); waechter = nil
         if let global { NSEvent.removeMonitor(global) }
         if let lokal { NSEvent.removeMonitor(lokal) }
         global = nil; lokal = nil

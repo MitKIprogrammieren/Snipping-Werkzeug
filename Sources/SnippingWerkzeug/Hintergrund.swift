@@ -1,6 +1,5 @@
 import SwiftUI
 import AppKit
-import ServiceManagement
 import ApplicationServices
 
 // MARK: - Schnellausschnitt: sofort Bereich ziehen, ohne Leiste und ohne Fenster
@@ -19,24 +18,32 @@ extension AufnahmeSteuerung {
 
 // MARK: - Maustaste als Auslöser
 
-enum Maustaste: Int, CaseIterable, Identifiable {
-    case aus = 0, mitte = 2, hinten = 3, vorne = 4
-    var id: Int { rawValue }
-    var name: String {
-        switch self {
-        case .aus: return "Aus"
-        case .mitte: return "Mittlere Taste (Mausrad drücken)"
-        case .hinten: return "Seitentaste hinten"
-        case .vorne: return "Seitentaste vorne"
+enum Maustaste {
+    /// Anzeigename für eine Tastennummer (0 = aus)
+    static func name(_ n: Int) -> String {
+        switch n {
+        case 0: return "Aus"
+        case 2: return "Mittlere Taste (Mausrad drücken)"
+        case 3: return "Seitentaste hinten"
+        case 4: return "Seitentaste vorne"
+        default: return "Maustaste \(n + 1)"
         }
     }
+    static let vorgaben = [0, 2, 3, 4]
 }
 
 /// Fängt die gewählte Maustaste systemweit ab. Mit der Freigabe „Bedienungshilfen“ wird der Klick
 /// geschluckt (kein neuer Tab im Browser), ohne Freigabe wird er nur mitgehört.
 @MainActor
-final class MausAusloeser {
+final class MausAusloeser: ObservableObject {
     static let shared = MausAusloeser()
+
+    /// Zuletzt gedrückte Zusatztaste – zum Nachsehen in den Einstellungen
+    @Published var letzteTaste: Int?
+    @Published var lerntGerade = false
+    @Published var freigabe = AXIsProcessTrusted()
+    @Published var abfangen = false
+
     private var global: Any?
     private var lokal: Any?
     private var tap: CFMachPort?
@@ -44,31 +51,59 @@ final class MausAusloeser {
     private var pruefTimer: Timer?
 
     func start() {
-        guard Einstellungen.maustaste != .aus else { return }
-        if !starteTap() {
-            starteMonitor()
-            // Freigabe einmal erfragen und danach still nachsehen, ob sie erteilt wurde
-            let opt = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-            _ = AXIsProcessTrustedWithOptions(opt)
-            pruefTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] t in
-                MainActor.assumeIsolated {
-                    guard let self, AXIsProcessTrusted() else { return }
-                    t.invalidate()
-                    self.stoppeMonitor()
-                    _ = self.starteTap()
-                }
+        stoppe()
+        freigabe = AXIsProcessTrusted()
+        if starteTap() { return }
+        starteMonitor()
+        // Still nachsehen, ob die Freigabe inzwischen erteilt wurde
+        pruefTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] t in
+            MainActor.assumeIsolated {
+                guard let self, AXIsProcessTrusted() else { return }
+                t.invalidate()
+                self.start()
             }
         }
     }
 
-    /// Nach Änderung in den Einstellungen neu einrichten
-    func neu() {
-        stoppeMonitor()
+    func neu() { start() }
+
+    func freigabeAnfragen() {
+        let opt = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
+        _ = AXIsProcessTrustedWithOptions(opt)
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    func lernen() {
+        lerntGerade = true
+        letzteTaste = nil
+    }
+
+    /// Wird für jede Zusatztaste aufgerufen; true = Klick schlucken
+    fileprivate func gedrueckt(_ taste: Int) -> Bool {
+        letzteTaste = taste
+        if lerntGerade {
+            lerntGerade = false
+            UserDefaults.standard.set(taste, forKey: Schluessel.maustaste)
+            Kurzhinweis.zeige("\(Maustaste.name(taste)) startet jetzt den Ausschnitt")
+            return true
+        }
+        let gewaehlt = UserDefaults.standard.integer(forKey: Schluessel.maustaste)
+        guard gewaehlt != 0, taste == gewaehlt else { return false }
+        AufnahmeSteuerung.shared.schnellAusschnitt()
+        return true
+    }
+
+    private func stoppe() {
+        pruefTimer?.invalidate(); pruefTimer = nil
+        if let global { NSEvent.removeMonitor(global) }
+        if let lokal { NSEvent.removeMonitor(lokal) }
+        global = nil; lokal = nil
         if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
         if let quelle { CFRunLoopRemoveSource(CFRunLoopGetMain(), quelle, .commonModes) }
         tap = nil; quelle = nil
-        pruefTimer?.invalidate(); pruefTimer = nil
-        start()
+        abfangen = false
     }
 
     private func starteTap() -> Bool {
@@ -80,14 +115,13 @@ final class MausAusloeser {
                 return Unmanaged.passUnretained(event)
             }
             let taste = Int(event.getIntegerValueField(.mouseEventButtonNumber))
-            let gewaehlt = UserDefaults.standard.integer(forKey: Schluessel.maustaste)
-            guard gewaehlt != 0, taste == gewaehlt else { return Unmanaged.passUnretained(event) }
             if typ == .otherMouseDown {
-                DispatchQueue.main.async {
-                    MainActor.assumeIsolated { AufnahmeSteuerung.shared.schnellAusschnitt() }
-                }
+                let schlucken = MainActor.assumeIsolated { MausAusloeser.shared.gedrueckt(taste) }
+                return schlucken ? nil : Unmanaged.passUnretained(event)
             }
-            return nil   // Klick schlucken
+            // Loslassen der gewählten Taste ebenfalls schlucken
+            let gewaehlt = UserDefaults.standard.integer(forKey: Schluessel.maustaste)
+            return gewaehlt != 0 && taste == gewaehlt ? nil : Unmanaged.passUnretained(event)
         }
         guard let t = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap,
                                         options: .defaultTap, eventsOfInterest: CGEventMask(maske),
@@ -97,6 +131,8 @@ final class MausAusloeser {
         CGEvent.tapEnable(tap: t, enable: true)
         tap = t
         quelle = q
+        abfangen = true
+        freigabe = true
         return true
     }
 
@@ -105,22 +141,46 @@ final class MausAusloeser {
     }
 
     private func starteMonitor() {
-        guard global == nil else { return }
         let pruefe: (NSEvent) -> Void = { e in
-            MainActor.assumeIsolated {
-                let taste = Einstellungen.maustaste
-                guard taste != .aus, e.buttonNumber == taste.rawValue else { return }
-                AufnahmeSteuerung.shared.schnellAusschnitt()
-            }
+            MainActor.assumeIsolated { _ = MausAusloeser.shared.gedrueckt(e.buttonNumber) }
         }
         global = NSEvent.addGlobalMonitorForEvents(matching: .otherMouseDown, handler: pruefe)
         lokal = NSEvent.addLocalMonitorForEvents(matching: .otherMouseDown) { e in pruefe(e); return e }
     }
+}
 
-    private func stoppeMonitor() {
-        if let global { NSEvent.removeMonitor(global) }
-        if let lokal { NSEvent.removeMonitor(lokal) }
-        global = nil; lokal = nil
+/// Einstellungs-Zeilen für die Maustaste
+struct MaustastenEinstellung: View {
+    @ObservedObject var maus = MausAusloeser.shared
+    @AppStorage(Schluessel.maustaste) private var maustaste = 2
+
+    var body: some View {
+        Picker("Mit Maustaste auslösen", selection: $maustaste) {
+            ForEach(Maustaste.vorgaben + (Maustaste.vorgaben.contains(maustaste) ? [] : [maustaste]), id: \.self) { n in
+                Text(Maustaste.name(n)).tag(n)
+            }
+        }
+        HStack {
+            Text(maus.lerntGerade ? "Jetzt die gewünschte Maustaste drücken …"
+                 : "Zuletzt gedrückt: \(maus.letzteTaste.map(Maustaste.name) ?? "–")")
+                .font(.caption)
+                .foregroundStyle(maus.lerntGerade ? Color.accentColor : .secondary)
+            Spacer()
+            Button(maus.lerntGerade ? "Abbrechen" : "Taste festlegen …") {
+                if maus.lerntGerade { maus.lerntGerade = false } else { maus.lernen() }
+            }
+        }
+        HStack {
+            Image(systemName: maus.abfangen ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .foregroundStyle(maus.abfangen ? .green : .orange)
+            Text(maus.abfangen ? "Bedienungshilfen erlaubt – der Klick wird abgefangen"
+                 : "Bedienungshilfen fehlen – ohne Freigabe kommt der Klick evtl. nicht an")
+                .font(.caption)
+            Spacer()
+            if !maus.abfangen {
+                Button("Freigeben …") { maus.freigabeAnfragen() }
+            }
+        }
     }
 }
 
@@ -131,11 +191,28 @@ final class AnmeldeStart: ObservableObject {
     static let shared = AnmeldeStart()
     @Published var fehler: String?
 
+    private var datei: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/LaunchAgents/de.mitkiprogrammieren.snipping-werkzeug.plist")
+    }
+
     var an: Bool {
-        get { SMAppService.mainApp.status == .enabled }
+        get { FileManager.default.fileExists(atPath: datei.path) }
         set {
             do {
-                if newValue { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+                if newValue {
+                    let plist: [String: Any] = [
+                        "Label": "de.mitkiprogrammieren.snipping-werkzeug",
+                        "ProgramArguments": ["/usr/bin/open", "-g", Bundle.main.bundlePath],
+                        "RunAtLoad": true,
+                    ]
+                    try FileManager.default.createDirectory(at: datei.deletingLastPathComponent(),
+                                                            withIntermediateDirectories: true)
+                    let daten = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+                    try daten.write(to: datei)
+                } else {
+                    try FileManager.default.removeItem(at: datei)
+                }
                 fehler = nil
             } catch {
                 fehler = "Ging nicht: \(error.localizedDescription)"

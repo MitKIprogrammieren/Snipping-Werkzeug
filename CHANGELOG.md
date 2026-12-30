@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6 – 30.12.2026
+
+- Maustaste: Anzeige „Zuletzt gedrückt“, Knopf „Taste festlegen …“ (jede Zusatztaste der Maus lässt sich anlernen) und Hinweis, ob die Freigabe „Bedienungshilfen“ da ist
+- Behoben: „Beim Anmelden automatisch starten“ meldete „Operation not permitted“ – jetzt über einen eigenen Startauftrag in ~/Library/LaunchAgents
+
 ## 0.1.5 – 30.12.2026
 
 - Mittlere Maustaste (Mausrad drücken) startet jetzt standardmäßig den Schnellausschnitt

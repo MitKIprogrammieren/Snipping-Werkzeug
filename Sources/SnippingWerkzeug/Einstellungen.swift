@@ -52,7 +52,7 @@ enum Einstellungen {
             Schluessel.klicksZeigen: true,
             Schluessel.tastenZeigen: false,
             Schluessel.schnellAusschnitt: true,
-            Schluessel.maustaste: Maustaste.mitte.rawValue,
+            Schluessel.maustaste: 2,
             Schluessel.imHintergrundStarten: true,
             Schluessel.nurMenueleiste: true,
         ])
@@ -72,7 +72,7 @@ enum Einstellungen {
     static var klicksZeigen: Bool { d.bool(forKey: Schluessel.klicksZeigen) }
     static var tastenZeigen: Bool { d.bool(forKey: Schluessel.tastenZeigen) }
     static var schnellAusschnitt: Bool { d.bool(forKey: Schluessel.schnellAusschnitt) }
-    static var maustaste: Maustaste { Maustaste(rawValue: d.integer(forKey: Schluessel.maustaste)) ?? .aus }
+    static var maustaste: Int { d.integer(forKey: Schluessel.maustaste) }
     static var imHintergrundStarten: Bool { d.bool(forKey: Schluessel.imHintergrundStarten) }
     static var nurMenueleiste: Bool { d.bool(forKey: Schluessel.nurMenueleiste) }
     static var ordner: URL {
@@ -100,7 +100,6 @@ struct EinstellungenAnsicht: View {
     @AppStorage(Schluessel.klicksZeigen) private var klicksZeigen = true
     @AppStorage(Schluessel.tastenZeigen) private var tastenZeigen = false
     @AppStorage(Schluessel.schnellAusschnitt) private var schnellAusschnitt = true
-    @AppStorage(Schluessel.maustaste) private var maustaste = Maustaste.mitte.rawValue
     @AppStorage(Schluessel.imHintergrundStarten) private var imHintergrundStarten = true
     @AppStorage(Schluessel.nurMenueleiste) private var nurMenueleiste = true
     @ObservedObject private var test = MeldewerkTest.shared
@@ -125,10 +124,7 @@ struct EinstellungenAnsicht: View {
             Section {
                 Toggle("Schnellausschnitt: sofort Bereich ziehen (ohne Leiste)", isOn: $schnellAusschnitt)
                     .help("Gilt für das Tastenkürzel, den Klick auf die Schere in der Menüleiste und die Maustaste")
-                Picker("Mit Maustaste auslösen", selection: $maustaste) {
-                    ForEach(Maustaste.allCases) { t in Text(t.name).tag(t.rawValue) }
-                }
-                .onChange(of: maustaste) { _, _ in MausAusloeser.shared.neu() }
+                MaustastenEinstellung()
                 Toggle("Beim Anmelden automatisch starten", isOn: anmelden.bindung)
                 if let f = anmelden.fehler { Text(f).font(.caption).foregroundStyle(.red) }
                 Toggle("Im Hintergrund starten (kein Fenster)", isOn: $imHintergrundStarten)

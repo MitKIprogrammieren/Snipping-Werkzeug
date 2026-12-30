@@ -46,6 +46,45 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>15.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSServices</key>
+  <array>
+    <dict>
+      <key>NSMenuItem</key><dict><key>default</key><string>Im Snipping Werkzeug bearbeiten</string></dict>
+      <key>NSMessage</key><string>bearbeiten</string>
+      <key>NSPortName</key><string>Snipping Werkzeug</string>
+      <key>NSRequiredContext</key><dict/>
+      <key>NSSendFileTypes</key><array><string>public.image</string></array>
+      <key>NSReturnTypes</key><array/>
+      <key>NSSendTypes</key><array/>
+    </dict>
+    <dict>
+      <key>NSMenuItem</key><dict><key>default</key><string>Mit Snipping Werkzeug schwärzen</string></dict>
+      <key>NSMessage</key><string>schwaerzen</string>
+      <key>NSPortName</key><string>Snipping Werkzeug</string>
+      <key>NSRequiredContext</key><dict/>
+      <key>NSSendFileTypes</key><array><string>public.image</string></array>
+      <key>NSReturnTypes</key><array/>
+      <key>NSSendTypes</key><array/>
+    </dict>
+    <dict>
+      <key>NSMenuItem</key><dict><key>default</key><string>Text aus Bild kopieren</string></dict>
+      <key>NSMessage</key><string>textKopieren</string>
+      <key>NSPortName</key><string>Snipping Werkzeug</string>
+      <key>NSRequiredContext</key><dict/>
+      <key>NSSendFileTypes</key><array><string>public.image</string></array>
+      <key>NSReturnTypes</key><array/>
+      <key>NSSendTypes</key><array/>
+    </dict>
+  </array>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>Bild</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>LSItemContentTypes</key><array><string>public.image</string><string>public.movie</string></array>
+    </dict>
+  </array>
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>NSLocalNetworkUsageDescription</key><string>Das Snipping Werkzeug schickt Ausschnitte auf Wunsch an dein Meldewerk im Heimnetz.</string>
   <key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoads</key><true/><key>NSAllowsLocalNetworking</key><true/></dict>
@@ -92,6 +131,9 @@ echo "▶︎ Installiere nach /Applications …"
 pkill -x SnippingWerkzeug 2>/dev/null || true
 rm -rf "/Applications/${APP_NAME}.app"
 ditto "$APP" "/Applications/${APP_NAME}.app"
+# Dienste (Rechtsklick im Finder) und „Öffnen mit“ bei macOS anmelden
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "/Applications/${APP_NAME}.app" >/dev/null 2>&1 || true
+/System/Library/CoreServices/pbs -update >/dev/null 2>&1 || true
 
 if [ "$SIGN_ID" = "-" ] || [ "$LETZTE_SIG" != "$SIGN_ID" ]; then
   # Alte Freigabe passt nicht mehr zur Signatur → zurücksetzen, die App fragt beim nächsten Ausschnitt neu

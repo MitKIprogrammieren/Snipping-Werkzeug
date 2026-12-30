@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3 – 30.12.2026
+
+- Neu: Rechtsklick aufs Bild im Editor – Kopieren, Speichern, Teilen, Öffnen mit, Anheften, Meldewerk, Text erkennen, Schwärzen, Rahmen, Rückgängig/Wiederholen, alle Zeichnungen löschen
+- Neu: Rechtsklick aufs Dock-Symbol wie die Sprungliste unter Windows – Ausschnitt, Fenster, Vollbild, Scrollaufnahme, Video, Ausschnitt in 3/5/10 Sekunden, Verlauf, Datei öffnen, Pipette, Messen
+- Neu: Rechtsklick auf Bilder im Finder (Dienste) – „Im Snipping Werkzeug bearbeiten“, „Mit Snipping Werkzeug schwärzen“, „Text aus Bild kopieren“
+- Neu: Bilder lassen sich aufs Dock-Symbol ziehen und über „Öffnen mit“ öffnen
+
 ## 0.1.2 – 30.12.2026
 
 - Neu: Optionszeile unter der Werkzeugleiste – sobald ein Werkzeug gewählt ist, stehen seine Einstellungen als große Knöpfe direkt darunter (Form, Farbe, Stärke, Füllung, Größe, Schrift, Zählweise, Zoom, Art)

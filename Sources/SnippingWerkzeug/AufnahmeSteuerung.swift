@@ -23,6 +23,7 @@ final class AufnahmeSteuerung {
     private var anheftenNachAufnahme = false
     private var laeuft = false
     private var artFuerDiesenLauf: Art?
+    private var verzoegerungFuerDiesenLauf: Int?
 
     var nimmtAuf: Bool { aufnahme != nil }
 
@@ -70,10 +71,11 @@ final class AufnahmeSteuerung {
         entferneEsc()
     }
 
-    func starte(modus: Modus, art: Art? = nil) {
+    func starte(modus: Modus, art: Art? = nil, verzoegerung: Int? = nil) {
         guard !laeuft, !nimmtAuf else { return }
         laeuft = true
         artFuerDiesenLauf = art
+        verzoegerungFuerDiesenLauf = verzoegerung
         schliesseLeiste()
         let haupt = Hauptfenster.shared.fenster
         hauptWarSichtbar = haupt?.isVisible ?? false
@@ -86,7 +88,8 @@ final class AufnahmeSteuerung {
     private func ablauf(modus: Modus) async {
         let art = artFuerDiesenLauf ?? Einstellungen.art
         artFuerDiesenLauf = nil
-        let v = Einstellungen.verzoegerung
+        let v = verzoegerungFuerDiesenLauf ?? Einstellungen.verzoegerung
+        verzoegerungFuerDiesenLauf = nil
         if v > 0 {
             await countdown(v)
         } else {

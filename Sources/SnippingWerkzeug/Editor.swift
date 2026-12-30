@@ -15,6 +15,7 @@ struct EditorFlaeche: View {
             let ih = CGFloat(m.bild.height)
             let s = max(0.01, min((geo.size.width - 48) / iw, (geo.size.height - 48) / ih, 1 / faktor))
             leinwand(s: s)
+                .contextMenu { BildKontextmenue(m: m) }
                 .frame(width: iw * s, height: ih * s)
                 .overlay(Rectangle().strokeBorder(stil.linie, lineWidth: 1))
                 .shadow(color: Color.black.opacity(stil.istWindows ? 0.12 : 0.25), radius: stil.istWindows ? 4 : 10, y: 2)

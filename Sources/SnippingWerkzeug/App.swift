@@ -108,6 +108,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         HotKeyVerwaltung.shared.start()
 
         richteStatusMenueEin()
+
+        // Rechtsklick auf Bilder im Finder → Dienste
+        NSRegisterServicesProvider(FinderDienste.shared, "Snipping Werkzeug")
+        NSUpdateDynamicServices()
+    }
+
+    /// Rechtsklick aufs Dock-Symbol
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        DockMenue.shared.baue()
+    }
+
+    /// Bild aufs Dock-Symbol ziehen oder „Öffnen mit → Snipping Werkzeug“
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard let url = urls.first else { return }
+        Hauptfenster.shared.zeigen()
+        Hauptfenster.shared.zustand.laden(url)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

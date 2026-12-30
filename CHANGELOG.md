@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5 – 30.12.2026
+
+- Mittlere Maustaste (Mausrad drücken) startet jetzt standardmäßig den Schnellausschnitt
+- Mit der Freigabe „Bedienungshilfen“ wird der Klick abgefangen – im Browser öffnet sich dabei kein neuer Tab mehr
+
 ## 0.1.4 – 30.12.2026
 
 - Neu: Schnellausschnitt wie Win+Umschalt+S – ⌃⇧S zieht sofort ein Feld auf, ohne Leiste und ohne Fenster; das Bild liegt danach in der Zwischenablage, unten rechts erscheint die kleine Vorschau

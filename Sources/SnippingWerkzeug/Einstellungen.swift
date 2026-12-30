@@ -52,7 +52,7 @@ enum Einstellungen {
             Schluessel.klicksZeigen: true,
             Schluessel.tastenZeigen: false,
             Schluessel.schnellAusschnitt: true,
-            Schluessel.maustaste: Maustaste.aus.rawValue,
+            Schluessel.maustaste: Maustaste.mitte.rawValue,
             Schluessel.imHintergrundStarten: true,
             Schluessel.nurMenueleiste: true,
         ])
@@ -100,7 +100,7 @@ struct EinstellungenAnsicht: View {
     @AppStorage(Schluessel.klicksZeigen) private var klicksZeigen = true
     @AppStorage(Schluessel.tastenZeigen) private var tastenZeigen = false
     @AppStorage(Schluessel.schnellAusschnitt) private var schnellAusschnitt = true
-    @AppStorage(Schluessel.maustaste) private var maustaste = Maustaste.aus.rawValue
+    @AppStorage(Schluessel.maustaste) private var maustaste = Maustaste.mitte.rawValue
     @AppStorage(Schluessel.imHintergrundStarten) private var imHintergrundStarten = true
     @AppStorage(Schluessel.nurMenueleiste) private var nurMenueleiste = true
     @ObservedObject private var test = MeldewerkTest.shared
@@ -128,6 +128,7 @@ struct EinstellungenAnsicht: View {
                 Picker("Mit Maustaste auslösen", selection: $maustaste) {
                     ForEach(Maustaste.allCases) { t in Text(t.name).tag(t.rawValue) }
                 }
+                .onChange(of: maustaste) { _, _ in MausAusloeser.shared.neu() }
                 Toggle("Beim Anmelden automatisch starten", isOn: anmelden.bindung)
                 if let f = anmelden.fehler { Text(f).font(.caption).foregroundStyle(.red) }
                 Toggle("Im Hintergrund starten (kein Fenster)", isOn: $imHintergrundStarten)
